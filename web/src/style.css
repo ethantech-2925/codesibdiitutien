@@ -752,3 +752,122 @@ textarea {
 [data-reduced-motion='on'] .ornament {
   transform: none;
 }
+
+/* =========================================================================
+   UI Pixel v2 — Moon, drifting clouds, Fang Yuan poetry & click slash
+   ========================================================================= */
+
+.menu-poem {
+  margin: var(--space-1) 0 0;
+  font: var(--font-body-sm);
+  font-style: italic;
+  color: var(--color-text-secondary);
+  opacity: 0.85;
+  animation: panel-in 400ms var(--ease-out) both;
+}
+
+/* Pixel moon in upper-right sky */
+.menu-bg__moon {
+  position: absolute;
+  top: clamp(2rem, 8vh, 4.5rem);
+  right: clamp(2rem, 10vw, 8rem);
+  width: 3.5rem;
+  height: 3.5rem;
+  background: color-mix(in srgb, var(--paper-100) 14%, transparent);
+  box-shadow:
+    inset -6px -6px 0 color-mix(in srgb, var(--ink-950) 35%, transparent),
+    0 0 0 4px color-mix(in srgb, var(--paper-100) 5%, transparent);
+  animation: moon-breathe 8s ease-in-out infinite;
+}
+
+@keyframes moon-breathe {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 0.85; }
+}
+
+/* Slow drifting pixel clouds */
+.menu-bg__clouds {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.cloud {
+  position: absolute;
+  height: 6px;
+  background: color-mix(in srgb, var(--paper-300) 6%, transparent);
+  box-shadow:
+    12px -6px 0 color-mix(in srgb, var(--paper-300) 5%, transparent),
+    -8px 6px 0 color-mix(in srgb, var(--paper-300) 4%, transparent);
+}
+
+.cloud--1 {
+  top: 18%;
+  left: -12rem;
+  width: 7rem;
+  animation: cloud-drift 65s linear infinite;
+}
+
+.cloud--2 {
+  top: 32%;
+  left: -16rem;
+  width: 5.5rem;
+  animation: cloud-drift 85s linear infinite;
+  animation-delay: -30s;
+}
+
+@keyframes cloud-drift {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(calc(100vw + 24rem), 0, 0); }
+}
+
+/* Button & menu-row click expand + sword-chi slash */
+.menu-row--activating {
+  transform: scale(1.025);
+  background: color-mix(in srgb, var(--color-accent) 18%, transparent);
+  color: var(--gold-300);
+  transition:
+    transform 120ms var(--ease-out),
+    background-color 120ms var(--ease-out),
+    color 120ms var(--ease-out);
+}
+
+.menu-row--activating::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--color-accent) 28%, transparent) 50%,
+    transparent 100%
+  );
+  animation: sword-slash 140ms var(--ease-out) forwards;
+  pointer-events: none;
+}
+
+@keyframes sword-slash {
+  from { transform: translateX(-100%); opacity: 0.9; }
+  to { transform: translateX(100%); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-bg__moon,
+  .cloud,
+  .menu-poem {
+    animation: none;
+  }
+  .menu-row--activating {
+    transform: none;
+  }
+}
+
+[data-reduced-motion='on'] .menu-bg__moon,
+[data-reduced-motion='on'] .cloud,
+[data-reduced-motion='on'] .menu-poem {
+  animation: none;
+}
+
+[data-reduced-motion='on'] .menu-row--activating {
+  transform: none;
+}
