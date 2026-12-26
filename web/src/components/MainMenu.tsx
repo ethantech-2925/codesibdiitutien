@@ -1,7 +1,6 @@
-// Main Menu component (T07) — navigation + settings ownership.
-// Settings state lives here: one source of truth, persisted through
-// localStorage (settings/store.ts), applied globally (reduced motion) and
-// synced with the browser (fullscreenchange). No backend invented.
+// Main Menu component (T08) — navigation + settings ownership + motion.
+// Motion is transform/opacity-only and reduced-motion aware: pointer parallax
+// (rAF-throttled), mounting panels, and CSS-only qi motes. No backend invented.
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import Button from './Button';
 import LoadGamePanel from './LoadGamePanel';
@@ -28,6 +27,8 @@ const ENTRIES: MenuEntry[] = [
   { id: 'exit', label: 'Thoát game' },
 ];
 
+const MOTES = 7; // subtle atmospheric particles — CSS-only, aria-hidden
+
 export default function MainMenu() {
   const [screen, setScreen] = useState<Screen>('menu');
   const [settings, setSettings] = useState<SettingsState>(() => loadSettings(localStorage));
@@ -35,6 +36,9 @@ export default function MainMenu() {
   const [fullscreenError, setFullscreenError] = useState<string | null>(null);
   const [exitBlocked, setExitBlocked] = useState(false);
   const exitTimer = useRef<number | undefined>(undefined);
+  const screenRef = useRef<HTMLElement | null>(null);
+  const parallaxFrame = useRef<number>(0);
+  const lastTriggerIndex = useRef<number | null>(null);
 
   // Apply the accessibility preference globally, including on load.
   useEffect(() => {
@@ -55,6 +59,33 @@ export default function MainMenu() {
     }
     document.addEventListener('fullscreenchange', onFullscreenChange);
     return () => document.removeEventListener('fullscreenchange', onFullscreenChange);
+  }, []);
+
+  // Background parallax: pointer position → --par-x/--par-y on the screen
+  // root (consumed by CSS transforms on the motes layer and ornament).
+  // rAF-throttled; inert under either reduced-motion mechanism.
+  useEffect(() => {
+    const el = screenRef.current;
+    if (!el) return;
+    const target: HTMLElement = el; // const with explicit type: narrowing survives closures
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    function onPointerMove(event: PointerEvent) {
+      if (motionQuery.matches || document.documentElement.dataset.reducedMotion === 'on') return;
+      const rect = target.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+      const x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+      const y = ((event.clientY - rect.top) / rect.height) * 2 - 1;
+      cancelAnimationFrame(parallaxFrame.current);
+      parallaxFrame.current = requestAnimationFrame(() => {
+        target.style.setProperty('--par-x', x.toFixed(3));
+        target.style.setProperty('--par-y', y.toFixed(3));
+      });
+    }
+    el.addEventListener('pointermove', onPointerMove);
+    return () => {
+      el.removeEventListener('pointermove', onPointerMove);
+      cancelAnimationFrame(parallaxFrame.current);
+    };
   }, []);
 
   // window.close() only works for script-opened windows — be honest when blocked.
@@ -90,15 +121,32 @@ export default function MainMenu() {
     }
   }
 
-  function handleRowClick(id: MenuEntry['id']) {
-    if (id === 'settings') setScreen('settings');
-    else if (id === 'new-game') setScreen('new-game');
-    else if (id === 'load-game') setScreen('load-game');
+  function openScreen(id: MenuEntry['id'], target: Screen, rowIndex: number) {
+    lastTriggerIndex.current = rowIndex;
+    setScreen(target);
+  }
+
+  function handleRowClick(id: MenuEntry['id'], rowIndex: number) {
+    if (id === 'settings') openScreen(id, 'settings', rowIndex);
+    else if (id === 'new-game') openScreen(id, 'new-game', rowIndex);
+    else if (id === 'load-game') openScreen(id, 'load-game', rowIndex);
     else if (id === 'exit') handleExit();
   }
 
+  // Back to menu: return focus to the row that opened the panel (keyboard
+  // continuity, DESIGN.md §7 "predictable back").
   function handleBack() {
+    const rowIndex = lastTriggerIndex.current;
+    lastTriggerIndex.current = null;
     setScreen('menu');
+    if (rowIndex !== null) {
+      requestAnimationFrame(() => {
+        const rows = document.querySelectorAll<HTMLButtonElement>(
+          '.menu-list button:not([disabled])'
+        );
+        rows[Math.min(rowIndex, rows.length - 1)]?.focus();
+      });
+    }
   }
 
   function updateSettings(patch: Partial<SettingsState>) {
@@ -126,11 +174,17 @@ export default function MainMenu() {
   }
 
   return (
-    <main className="menu-screen">
+    <main className="menu-screen" ref={screenRef}>
       <div className="menu-bg" aria-hidden="true">
         <div className="menu-bg__base" />
         {/* Vignette — PLACEHOLDER, OFF by default (DESIGN.md §9/§13). */}
         <div className="menu-bg__vignette" />
+        {/* Atmospheric qi motes — subtle, transform/opacity only (T08). */}
+        <div className="menu-motes">
+          {Array.from({ length: MOTES }, (_, i) => (
+            <span key={i} />
+          ))}
+        </div>
       </div>
 
       <div className="menu-column">
@@ -158,14 +212,14 @@ export default function MainMenu() {
             </header>
 
             <nav className="menu-list" aria-label="Điều hướng chính" onKeyDown={handleNavKeyDown}>
-              {ENTRIES.map((entry) => {
+              {ENTRIES.map((entry, rowIndex) => {
                 const unavailable = entry.reason !== undefined;
                 return (
                   <Button
                     key={entry.id}
                     className="menu-row"
                     disabled={unavailable}
-                    onClick={unavailable ? undefined : () => handleRowClick(entry.id)}
+                    onClick={unavailable ? undefined : () => handleRowClick(entry.id, rowIndex)}
                   >
                     <span>{entry.label}</span>
                     {unavailable && (
