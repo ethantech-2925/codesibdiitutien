@@ -45,7 +45,29 @@ const ENTRIES: MenuEntry[] = [
   { id: 'exit', label: 'Thoát' },
 ];
 
-const MOTES = 7; // subtle atmospheric particles — CSS-only, aria-hidden
+// Deterministic 2D pixel night-sky stars (zero Math.random → stable renders)
+const STARS = Array.from({ length: 36 }, (_, i) => {
+  const left = ((i * 37 + 11) % 96) + 2;
+  const top = ((i * 29 + 5) % 66) + 2;
+  const size = i % 7 === 0 ? 3 : 2;
+  const cross = i % 9 === 0;
+  const gold = i % 5 === 0;
+  const duration = 3.2 + (i % 5) * 0.9;
+  const delay = -((i * 1.1) % 5);
+  return { left, top, size, cross, gold, duration, delay };
+});
+
+// Glowing pixel fireflies / qi motes rising from Thanh Mao Sơn
+const FIREFLIES = Array.from({ length: 24 }, (_, i) => {
+  const left = ((i * 41 + 7) % 94) + 3;
+  const top = 56 + ((i * 23) % 40);
+  const size = i % 4 === 0 ? 4 : 3;
+  const jade = i % 2 === 0;
+  const duration = 12 + (i % 6) * 2.8;
+  const delay = -((i * 2.3) % 18);
+  const driftX = (i % 2 === 0 ? 1 : -1) * (14 + (i % 4) * 10);
+  return { left, top, size, jade, duration, delay, driftX };
+});
 
 export default function MainMenu() {
   const [screen, setScreen] = useState<Screen>('menu');
@@ -240,20 +262,83 @@ export default function MainMenu() {
         <div className="menu-bg__base" />
         {/* Vignette — PLACEHOLDER, OFF by default (DESIGN.md §9/§13). */}
         <div className="menu-bg__vignette" />
-        {/* Pixel Stars */}
+        {/* Rich 2D Pixel Starfield */}
         <div className="menu-bg__stars" aria-hidden="true">
-          <span />
-          <span />
-          <span />
-          <span />
-          <span />
-          <span />
+          {STARS.map((star, i) => (
+            <span
+              key={i}
+              className={[
+                'star',
+                star.cross && 'star--cross',
+                star.gold && 'star--gold',
+              ]
+                .filter(Boolean)
+                .join(' ')}
+              style={{
+                left: `${star.left}%`,
+                top: `${star.top}%`,
+                width: `${star.size}px`,
+                height: `${star.size}px`,
+                animationDuration: `${star.duration}s`,
+                animationDelay: `${star.delay}s`,
+              }}
+            />
+          ))}
         </div>
-        {/* Pixel Moon + Ngũ Chỉ Quyền Tâm Kiếm aura */}
+        {/* Occasional shooting stars / kiếm quang */}
+        <div className="menu-bg__shooting" aria-hidden="true">
+          <span className="shooting-star shooting-star--1" />
+          <span className="shooting-star shooting-star--2" />
+        </div>
+        {/* Pixel Moon */}
         <div className="menu-bg__moon" aria-hidden="true" />
+        {/* Drifting pixel clouds & mountain mist */}
         <div className="menu-bg__clouds" aria-hidden="true">
           <span className="cloud cloud--1" />
           <span className="cloud cloud--2" />
+          <span className="cloud cloud--3" />
+        </div>
+        {/* Xuân Thu Thiền (Spring Autumn Cicada) — handcrafted 2D pixel SVG */}
+        <div className="menu-bg__cicada" aria-hidden="true">
+          <svg
+            className="cicada-svg"
+            viewBox="0 0 24 20"
+            shapeRendering="crispEdges"
+          >
+            {/* Left translucent wing */}
+            <g className="cicada-wing cicada-wing--l">
+              <rect x="2" y="4" width="6" height="2" fill="#8FB8A0" opacity="0.55" />
+              <rect x="1" y="6" width="8" height="3" fill="#6E9C81" opacity="0.45" />
+              <rect x="3" y="9" width="6" height="2" fill="#E8D5A3" opacity="0.35" />
+              <rect x="4" y="6" width="4" height="1" fill="#E8D5A3" opacity="0.5" />
+            </g>
+            {/* Right translucent wing */}
+            <g className="cicada-wing cicada-wing--r">
+              <rect x="16" y="4" width="6" height="2" fill="#8FB8A0" opacity="0.55" />
+              <rect x="15" y="6" width="8" height="3" fill="#6E9C81" opacity="0.45" />
+              <rect x="15" y="9" width="6" height="2" fill="#E8D5A3" opacity="0.35" />
+              <rect x="16" y="6" width="4" height="1" fill="#E8D5A3" opacity="0.5" />
+            </g>
+            {/* Antennae */}
+            <rect x="10" y="1" width="1" height="2" fill="#C9A962" />
+            <rect x="13" y="1" width="1" height="2" fill="#C9A962" />
+            {/* Head & golden eyes */}
+            <rect x="10" y="3" width="4" height="2" fill="#C9A962" />
+            <rect x="9" y="4" width="1" height="1" fill="#E8D5A3" />
+            <rect x="14" y="4" width="1" height="1" fill="#E8D5A3" />
+            {/* Jade-gold segmented body */}
+            <rect x="10" y="5" width="4" height="3" fill="#46695A" />
+            <rect x="11" y="5" width="2" height="2" fill="#6E9C81" />
+            <rect x="10" y="8" width="4" height="3" fill="#6E9C81" />
+            <rect x="11" y="9" width="2" height="1" fill="#E8D5A3" opacity="0.85" />
+            <rect x="10" y="11" width="4" height="3" fill="#46695A" />
+            <rect x="11" y="11" width="2" height="2" fill="#8FB8A0" />
+            <rect x="11" y="14" width="2" height="2" fill="#C9A962" />
+            <rect x="11" y="16" width="1" height="1" fill="#E8D5A3" />
+          </svg>
+          <span className="cicada-spark cicada-spark--1" />
+          <span className="cicada-spark cicada-spark--2" />
+          <span className="cicada-spark cicada-spark--3" />
         </div>
         {/* Thanh Mao Sơn 2D pixel silhouette + Cổ Nguyệt Phương Nguyên & Ngũ Chỉ Quyền Tâm Kiếm */}
         <svg
@@ -285,10 +370,24 @@ export default function MainMenu() {
             <rect x="286" y="12" width="1" height="15" fill="#C9A962" opacity="0.5" />
           </g>
         </svg>
-        {/* Atmospheric qi motes — subtle, transform/opacity only (T08). */}
+        {/* Glowing jade & gold pixel fireflies */}
         <div className="menu-motes">
-          {Array.from({ length: MOTES }, (_, i) => (
-            <span key={i} />
+          {FIREFLIES.map((f, i) => (
+            <span
+              key={i}
+              className={f.jade ? 'mote mote--jade' : 'mote mote--gold'}
+              style={
+                {
+                  left: `${f.left}%`,
+                  top: `${f.top}%`,
+                  width: `${f.size}px`,
+                  height: `${f.size}px`,
+                  animationDuration: `${f.duration}s`,
+                  animationDelay: `${f.delay}s`,
+                  '--drift-x': `${f.driftX}px`,
+                } as React.CSSProperties
+              }
+            />
           ))}
         </div>
       </div>
