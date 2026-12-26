@@ -238,8 +238,6 @@ export default function MainMenu() {
     <main className="menu-screen" ref={screenRef}>
       <div className="menu-bg" aria-hidden="true">
         <div className="menu-bg__base" />
-        <div className="menu-bg__art" />
-        <div className="menu-bg__scrim" />
         {/* Vignette — PLACEHOLDER, OFF by default (DESIGN.md §9/§13). */}
         <div className="menu-bg__vignette" />
         {/* Pixel Stars */}
