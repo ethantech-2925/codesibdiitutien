@@ -686,39 +686,49 @@ textarea {
 
 .menu-motes span {
   position: absolute;
-  width: 4px;
-  height: 4px;
   border-radius: 0;
-  background: var(--color-accent);
   opacity: 0;
-  animation: mote-drift 26s linear infinite;
+  animation: firefly-drift 16s ease-in-out infinite;
 }
 
-@keyframes mote-drift {
+.mote--jade {
+  background: var(--jade-400);
+  box-shadow: 0 0 6px var(--jade-500), 0 0 12px rgba(143, 184, 160, 0.35);
+}
+
+.mote--gold {
+  background: var(--gold-300);
+  box-shadow: 0 0 6px var(--gold-500), 0 0 12px rgba(201, 169, 98, 0.35);
+}
+
+@keyframes firefly-drift {
   0% {
-    transform: translate3d(0, 0, 0);
+    transform: translate3d(0, 0, 0) scale(0.75);
     opacity: 0;
   }
   12% {
-    opacity: 0.14;
+    opacity: 0.78;
   }
-  85% {
-    opacity: 0.08;
+  28% {
+    transform: translate3d(calc(var(--drift-x, 18px) * 0.6), -12vh, 0) scale(1);
+    opacity: 0.25;
+  }
+  46% {
+    transform: translate3d(calc(var(--drift-x, 18px) * -0.4), -24vh, 0) scale(1.1);
+    opacity: 0.85;
+  }
+  68% {
+    transform: translate3d(calc(var(--drift-x, 18px) * 0.8), -36vh, 0) scale(0.9);
+    opacity: 0.3;
+  }
+  86% {
+    opacity: 0.65;
   }
   100% {
-    transform: translate3d(16px, -45vh, 0);
+    transform: translate3d(var(--drift-x, 18px), -54vh, 0) scale(0.6);
     opacity: 0;
   }
 }
-
-/* Distributed starts so the loop never looks synchronized. */
-.menu-motes span:nth-child(1) { left: 10%; top: 88%; animation-duration: 28s; animation-delay: -3s; }
-.menu-motes span:nth-child(2) { left: 24%; top: 76%; animation-duration: 24s; animation-delay: -11s; }
-.menu-motes span:nth-child(3) { left: 38%; top: 92%; animation-duration: 32s; animation-delay: -19s; }
-.menu-motes span:nth-child(4) { left: 52%; top: 80%; animation-duration: 26s; animation-delay: -7s; }
-.menu-motes span:nth-child(5) { left: 66%; top: 70%; animation-duration: 30s; animation-delay: -15s; }
-.menu-motes span:nth-child(6) { left: 80%; top: 90%; animation-duration: 23s; animation-delay: -2s; }
-.menu-motes span:nth-child(7) { left: 92%; top: 84%; animation-duration: 29s; animation-delay: -21s; }
 
 /* ---------- Reduced-motion guards (both mechanisms) ---------- */
 @media (prefers-reduced-motion: reduce) {
@@ -786,34 +796,108 @@ textarea {
   50% { opacity: 0.95; }
 }
 
-/* Twinkling pixel stars */
+/* Rich twinkling 2D pixel stars */
 .menu-bg__stars {
   position: absolute;
   inset: 0;
 }
 
-.menu-bg__stars span {
+.star {
   position: absolute;
-  width: 2px;
-  height: 2px;
   background: var(--paper-100);
-  opacity: 0.2;
+  opacity: 0.25;
   animation: star-twinkle 4.5s ease-in-out infinite;
 }
 
-.menu-bg__stars span:nth-child(1) { left: 12%; top: 14%; animation-delay: 0s; }
-.menu-bg__stars span:nth-child(2) { left: 28%; top: 8%; animation-delay: -1.4s; }
-.menu-bg__stars span:nth-child(3) { left: 46%; top: 12%; animation-delay: -2.8s; }
-.menu-bg__stars span:nth-child(4) { left: 64%; top: 7%; animation-delay: -0.9s; }
-.menu-bg__stars span:nth-child(5) { left: 78%; top: 18%; animation-delay: -3.1s; }
-.menu-bg__stars span:nth-child(6) { left: 88%; top: 11%; animation-delay: -2.1s; }
-
-@keyframes star-twinkle {
-  0%, 100% { opacity: 0.15; }
-  50% { opacity: 0.55; }
+.star--gold {
+  background: var(--gold-300);
+  box-shadow: 0 0 4px rgba(201, 169, 98, 0.45);
 }
 
-/* Slow drifting pixel clouds (kept high in sky above title/poetry) */
+.star--cross::before,
+.star--cross::after {
+  content: '';
+  position: absolute;
+  background: currentColor;
+  color: inherit;
+}
+
+.star--cross {
+  color: var(--gold-300);
+  box-shadow: 0 0 6px rgba(232, 213, 163, 0.55);
+}
+
+.star--cross::before {
+  left: -3px;
+  right: -3px;
+  top: 50%;
+  height: 1px;
+  transform: translateY(-50%);
+  opacity: 0.65;
+}
+
+.star--cross::after {
+  top: -3px;
+  bottom: -3px;
+  left: 50%;
+  width: 1px;
+  transform: translateX(-50%);
+  opacity: 0.65;
+}
+
+@keyframes star-twinkle {
+  0%, 100% { opacity: 0.18; transform: scale(0.85); }
+  50% { opacity: 0.88; transform: scale(1.15); }
+}
+
+/* Occasional shooting stars / kiếm quang */
+.menu-bg__shooting {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.shooting-star {
+  position: absolute;
+  width: 48px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--gold-300), var(--paper-100));
+  opacity: 0;
+  transform: rotate(22deg);
+}
+
+.shooting-star--1 {
+  top: 12%;
+  left: -8%;
+  animation: shoot-across 14s ease-in infinite;
+  animation-delay: 2s;
+}
+
+.shooting-star--2 {
+  top: 24%;
+  left: 18%;
+  animation: shoot-across 19s ease-in infinite;
+  animation-delay: 9s;
+}
+
+@keyframes shoot-across {
+  0%, 84% {
+    transform: translate3d(0, 0, 0) rotate(22deg);
+    opacity: 0;
+  }
+  86% {
+    opacity: 0.85;
+  }
+  94% {
+    transform: translate3d(55vw, 22vh, 0) rotate(22deg);
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* Slow drifting pixel clouds & mountain mist */
 .menu-bg__clouds {
   position: absolute;
   inset: 0;
@@ -823,7 +907,7 @@ textarea {
 .cloud {
   position: absolute;
   height: 6px;
-  background: color-mix(in srgb, var(--paper-300) 6%, transparent);
+  background: color-mix(in srgb, var(--paper-300) 7%, transparent);
   box-shadow:
     12px -6px 0 color-mix(in srgb, var(--paper-300) 5%, transparent),
     -8px 6px 0 color-mix(in srgb, var(--paper-300) 4%, transparent);
@@ -842,6 +926,111 @@ textarea {
   width: 5.5rem;
   animation: cloud-drift 85s linear infinite;
   animation-delay: -30s;
+}
+
+.cloud--3 {
+  bottom: 18%;
+  left: -18rem;
+  width: 10rem;
+  height: 8px;
+  background: color-mix(in srgb, var(--jade-400) 6%, transparent);
+  box-shadow:
+    18px -6px 0 color-mix(in srgb, var(--paper-300) 4%, transparent),
+    -14px 6px 0 color-mix(in srgb, var(--jade-500) 4%, transparent);
+  animation: cloud-drift 95s linear infinite;
+  animation-delay: -52s;
+}
+
+/* Xuân Thu Thiền (Spring Autumn Cicada) — 2D pixel flight & flutter */
+.menu-bg__cicada {
+  position: absolute;
+  top: 22%;
+  left: 8%;
+  width: 48px;
+  height: 40px;
+  pointer-events: none;
+  animation: cicada-flight 22s ease-in-out infinite;
+  filter: drop-shadow(0 0 8px rgba(143, 184, 160, 0.45));
+}
+
+.cicada-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.cicada-wing {
+  transform-box: fill-box;
+}
+
+.cicada-wing--l {
+  transform-origin: right center;
+  animation: wing-flutter-l 0.14s steps(2) infinite alternate;
+}
+
+.cicada-wing--r {
+  transform-origin: left center;
+  animation: wing-flutter-r 0.14s steps(2) infinite alternate;
+}
+
+@keyframes wing-flutter-l {
+  from { transform: rotate(-6deg) scaleY(1); }
+  to { transform: rotate(12deg) scaleY(0.82); }
+}
+
+@keyframes wing-flutter-r {
+  from { transform: rotate(6deg) scaleY(1); }
+  to { transform: rotate(-12deg) scaleY(0.82); }
+}
+
+@keyframes cicada-flight {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(-10deg);
+    opacity: 0.72;
+  }
+  25% {
+    transform: translate3d(10vw, -6vh, 0) rotate(6deg);
+    opacity: 0.92;
+  }
+  50% {
+    transform: translate3d(20vw, 4vh, 0) rotate(-4deg);
+    opacity: 0.85;
+  }
+  75% {
+    transform: translate3d(8vw, 10vh, 0) rotate(-14deg);
+    opacity: 0.78;
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotate(-10deg);
+    opacity: 0.72;
+  }
+}
+
+.cicada-spark {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  background: var(--gold-300);
+  box-shadow: 0 0 6px var(--jade-400);
+  animation: cicada-sparkle 1.8s ease-out infinite;
+}
+
+.cicada-spark--1 { left: 4px; bottom: 2px; animation-delay: 0s; }
+.cicada-spark--2 { left: 22px; bottom: -4px; animation-delay: -0.6s; background: var(--jade-400); }
+.cicada-spark--3 { right: 4px; bottom: 4px; animation-delay: -1.2s; }
+
+@keyframes cicada-sparkle {
+  0% { opacity: 0.9; transform: translate3d(0, 0, 0) scale(1); }
+  100% { opacity: 0; transform: translate3d(-10px, 14px, 0) scale(0.4); }
+}
+
+@media (max-width: 640px) {
+  .menu-bg__cicada {
+    top: 10%;
+    left: 6%;
+    width: 36px;
+    height: 30px;
+  }
 }
 
 /* Top-right quick mute toggle */
@@ -901,8 +1090,15 @@ textarea {
 @media (prefers-reduced-motion: reduce) {
   .menu-bg__moon,
   .cloud,
-  .menu-poem {
+  .menu-poem,
+  .star,
+  .menu-bg__cicada,
+  .cicada-wing,
+  .cicada-spark {
     animation: none;
+  }
+  .menu-bg__shooting {
+    display: none;
   }
   .menu-row--activating {
     transform: none;
@@ -911,8 +1107,16 @@ textarea {
 
 [data-reduced-motion='on'] .menu-bg__moon,
 [data-reduced-motion='on'] .cloud,
-[data-reduced-motion='on'] .menu-poem {
+[data-reduced-motion='on'] .menu-poem,
+[data-reduced-motion='on'] .star,
+[data-reduced-motion='on'] .menu-bg__cicada,
+[data-reduced-motion='on'] .cicada-wing,
+[data-reduced-motion='on'] .cicada-spark {
   animation: none;
+}
+
+[data-reduced-motion='on'] .menu-bg__shooting {
+  display: none;
 }
 
 [data-reduced-motion='on'] .menu-row--activating {
