@@ -319,9 +319,6 @@ export default function MainMenu() {
         {screen === 'menu' && (
           <>
             <header className="title-block">
-              <div className="title-seal" aria-hidden="true">
-                蠱
-              </div>
               <h1 className="game-title">Cổ Chân Nhân</h1>
               <p className="game-subtitle">Aetherion Realm · 2D Pixel PvP</p>
               <div className="ornament" aria-hidden="true">
@@ -334,29 +331,36 @@ export default function MainMenu() {
               </p>
             </header>
 
-            <nav className="menu-list" aria-label="Điều hướng chính" onKeyDown={handleNavKeyDown}>
-              {ENTRIES.map((entry, rowIndex) => {
-                const unavailable = entry.reason !== undefined;
-                const isActivating = activatingId === entry.id;
-                return (
-                  <Button
-                    key={entry.id}
-                    className={`menu-row${isActivating ? ' menu-row--activating' : ''}`}
-                    disabled={unavailable}
-                    onMouseEnter={unavailable ? undefined : () => playHoverSfx(settings)}
-                    onClick={unavailable ? undefined : () => handleRowClick(entry.id, rowIndex)}
-                  >
-                    <span>{entry.label}</span>
-                    {unavailable && (
-                      <span className="menu-row__meta">
-                        <LockIcon />
-                        {entry.reason}
-                      </span>
-                    )}
-                  </Button>
-                );
-              })}
-            </nav>
+            <div className="menu-panel">
+              <span className="menu-panel__corner menu-panel__corner--tl" aria-hidden="true" />
+              <span className="menu-panel__corner menu-panel__corner--tr" aria-hidden="true" />
+              <span className="menu-panel__corner menu-panel__corner--bl" aria-hidden="true" />
+              <span className="menu-panel__corner menu-panel__corner--br" aria-hidden="true" />
+
+              <nav className="menu-list" aria-label="Điều hướng chính" onKeyDown={handleNavKeyDown}>
+                {ENTRIES.map((entry, rowIndex) => {
+                  const unavailable = entry.reason !== undefined;
+                  const isActivating = activatingId === entry.id;
+                  return (
+                    <Button
+                      key={entry.id}
+                      className={`menu-row${isActivating ? ' menu-row--activating' : ''}`}
+                      disabled={unavailable}
+                      onMouseEnter={unavailable ? undefined : () => playHoverSfx(settings)}
+                      onClick={unavailable ? undefined : () => handleRowClick(entry.id, rowIndex)}
+                    >
+                      <span className="menu-row__label">{entry.label}</span>
+                      {unavailable && (
+                        <span className="menu-row__meta">
+                          <LockIcon />
+                          {entry.reason}
+                        </span>
+                      )}
+                    </Button>
+                  );
+                })}
+              </nav>
+            </div>
 
             {exitBlocked && (
               <p className="exit-message" role="status">
@@ -366,6 +370,9 @@ export default function MainMenu() {
 
             <footer className="menu-footer">
               <span>v1.0.0</span>
+              <span className="guofeng-seal" aria-hidden="true">
+                蠱
+              </span>
             </footer>
           </>
         )}
