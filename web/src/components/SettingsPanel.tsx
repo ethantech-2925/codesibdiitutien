@@ -37,9 +37,9 @@ export default function SettingsPanel({
   return (
     <section className="panel" aria-labelledby="settings-title" ref={panelRef}>
       <header className="panel__header">
-        <Button className="btn--back" onClick={onBack}>
+        <Button variant="ghost" className="btn--back" onClick={onBack}>
           <ChevronLeftIcon />
-          Menu chính
+          Quay lại
         </Button>
       </header>
 
@@ -142,7 +142,7 @@ export default function SettingsPanel({
               toàn màn hình sau thao tác click.
             </span>
           </span>
-          <Button variant="secondary" onClick={onToggleFullscreen}>
+          <Button variant="secondary" className="btn--nowrap" onClick={onToggleFullscreen}>
             {fullscreenActive ? 'Tắt toàn màn hình' : 'Bật toàn màn hình'}
           </Button>
         </div>

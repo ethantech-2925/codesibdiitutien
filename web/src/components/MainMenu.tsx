@@ -18,13 +18,12 @@ interface MenuEntry {
 }
 
 const ENTRIES: MenuEntry[] = [
-  { id: 'continue', label: 'Tiếp tục', reason: 'Chưa có ván lưu' },
-  { id: 'new-game', label: 'Ván mới' },
-  { id: 'load-game', label: 'Tải game' },
-  { id: 'character', label: 'Nhân vật', reason: 'Chưa có hệ thống nhân vật' },
-  { id: 'cultivation', label: 'Tu luyện', reason: 'Chưa có hệ thống tu luyện' },
+  { id: 'continue', label: 'Vào Đấu Trường', reason: 'Đấu trường đang khóa' },
+  { id: 'new-game', label: 'Tạo Cổ Sư' },
+  { id: 'load-game', label: 'Hồ Sơ Cổ Sư' },
+  { id: 'cultivation', label: 'Cổ Trùng', reason: 'Chưa mở khóa Cổ Trùng' },
   { id: 'settings', label: 'Cài đặt' },
-  { id: 'exit', label: 'Thoát game' },
+  { id: 'exit', label: 'Thoát' },
 ];
 
 const MOTES = 7; // subtle atmospheric particles — CSS-only, aria-hidden
@@ -179,6 +178,23 @@ export default function MainMenu() {
         <div className="menu-bg__base" />
         {/* Vignette — PLACEHOLDER, OFF by default (DESIGN.md §9/§13). */}
         <div className="menu-bg__vignette" />
+        {/* Thanh Mao Sơn 2D pixel silhouette (SVG, crispEdges) */}
+        <svg
+          className="menu-bg__mountains"
+          viewBox="0 0 320 90"
+          preserveAspectRatio="none"
+          shapeRendering="crispEdges"
+          aria-hidden="true"
+        >
+          <path
+            d="M0 90 L0 64 L16 64 L16 54 L32 54 L32 46 L48 46 L48 58 L68 58 L68 42 L86 42 L86 30 L102 30 L102 44 L124 44 L124 56 L148 56 L148 38 L168 38 L168 24 L184 24 L184 36 L204 36 L204 52 L228 52 L228 40 L248 40 L248 48 L270 48 L270 34 L290 34 L290 50 L308 50 L308 60 L320 60 L320 90 Z"
+            fill="#0B0E13"
+          />
+          <path
+            d="M0 90 L0 74 L24 74 L24 66 L52 66 L52 72 L82 72 L82 60 L110 60 L110 68 L142 68 L142 62 L174 62 L174 70 L210 70 L210 64 L244 64 L244 74 L280 74 L280 66 L320 66 L320 90 Z"
+            fill="#080A0E"
+          />
+        </svg>
         {/* Atmospheric qi motes — subtle, transform/opacity only (T08). */}
         <div className="menu-motes">
           {Array.from({ length: MOTES }, (_, i) => (
@@ -203,11 +219,15 @@ export default function MainMenu() {
         {screen === 'menu' && (
           <>
             <header className="title-block">
-              <p className="eyebrow">Menu chính</p>
-              {/* PLACEHOLDER: game title / logotype pending brand (DESIGN.md §13) */}
-              <h1 className="game-title">Tu Tiên</h1>
+              <div className="title-seal" aria-hidden="true">
+                蠱
+              </div>
+              <h1 className="game-title">Cổ Chân Nhân</h1>
+              <p className="game-subtitle">Aetherion Realm · 2D Pixel PvP</p>
               <div className="ornament" aria-hidden="true">
-                <span>◆</span>
+                <span className="ornament__glyph">春秋</span>
+                <span className="ornament__diamond">◆</span>
+                <span className="ornament__glyph">青茅</span>
               </div>
             </header>
 
