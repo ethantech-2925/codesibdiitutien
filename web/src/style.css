@@ -25,6 +25,18 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* T09: palette-consistent browser surfaces (craft-floor). */
+::selection {
+  background: color-mix(in srgb, var(--color-accent) 30%, transparent);
+  color: var(--color-text);
+}
+
+input,
+select,
+textarea {
+  caret-color: var(--color-accent);
+}
+
 /* ---------- Screen · single centered column (DESIGN.md §5) ---------- */
 .menu-screen {
   min-height: 100vh;
@@ -274,6 +286,15 @@ body {
   letter-spacing: var(--tracking-menu);
 }
 
+/* T09: disabled menu rows carry required information (the honest reason).
+   Keep them legible — muted color + lock + no-hover signal the state,
+   opacity reduction would break the 4.5:1 contrast floor and kill the
+   not-allowed cursor (quick-ref disabled-states, craft-floor contrast). */
+.btn.menu-row:disabled {
+  opacity: 1;
+  pointer-events: auto;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .btn,
   .btn:active {
@@ -326,6 +347,8 @@ body {
   font: var(--font-micro);
   letter-spacing: var(--tracking-micro);
   color: var(--color-text-muted);
+  /* T09: allow long honest reasons to shrink/wrap at narrow viewports. */
+  min-width: 0;
 }
 
 /* ---------- Exit feedback ---------- */
@@ -559,7 +582,8 @@ body {
 }
 
 .settings__range {
-  width: 10rem;
+  /* T09: fluid width — fits 360 px viewports without cramping the label. */
+  width: clamp(7rem, 35vw, 10rem);
   accent-color: var(--color-accent);
   cursor: pointer;
 }
