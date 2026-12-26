@@ -8,6 +8,18 @@ import NewGamePanel from './NewGamePanel';
 import SettingsPanel from './SettingsPanel';
 import { LockIcon } from './icons';
 import { loadSettings, saveSettings, type SettingsState } from '../settings/store';
+import { playClickSfx } from '../audio/sfx';
+
+const POEMS = [
+  'Lạc phách cốc trung hàn phong xuy',
+  'Xuân thu thiền minh thiếu niên quy',
+  'Đãng hồn sơn xứ thạch nhân lệ',
+  'Định tiên du tẩu ma hướng bắc',
+  'Nghịch lưu hà thượng vạn tiên thoái',
+  'Ái tình bất địch kiên trì lệ',
+  'Túc mệnh thiên thành mệnh trung bại',
+  'Tiên tôn hối, nhi ngã bất hối',
+] as const;
 
 type Screen = 'menu' | 'settings' | 'new-game' | 'load-game';
 
@@ -34,7 +46,10 @@ export default function MainMenu() {
   const [fullscreenActive, setFullscreenActive] = useState(false);
   const [fullscreenError, setFullscreenError] = useState<string | null>(null);
   const [exitBlocked, setExitBlocked] = useState(false);
+  const [poemIndex, setPoemIndex] = useState(0);
+  const [activatingId, setActivatingId] = useState<MenuEntry['id'] | null>(null);
   const exitTimer = useRef<number | undefined>(undefined);
+  const activateTimer = useRef<number | undefined>(undefined);
   const screenRef = useRef<HTMLElement | null>(null);
   const parallaxFrame = useRef<number>(0);
   const lastTriggerIndex = useRef<number | null>(null);
@@ -95,7 +110,18 @@ export default function MainMenu() {
     exitTimer.current = window.setTimeout(() => setExitBlocked(false), 6000);
   }
 
-  useEffect(() => () => window.clearTimeout(exitTimer.current), []);
+  useEffect(() => () => {
+    window.clearTimeout(exitTimer.current);
+    window.clearTimeout(activateTimer.current);
+  }, []);
+
+  useEffect(() => {
+    if (settings.reducedMotion) return;
+    const id = window.setInterval(() => {
+      setPoemIndex((prev) => (prev + 1) % POEMS.length);
+    }, 6000);
+    return () => window.clearInterval(id);
+  }, [settings.reducedMotion]);
 
   // Arrow keys move (skipping disabled rows), Home/End jump, Enter activates.
   function handleNavKeyDown(event: KeyboardEvent<HTMLElement>) {
@@ -120,16 +146,32 @@ export default function MainMenu() {
     }
   }
 
-  function openScreen(id: MenuEntry['id'], target: Screen, rowIndex: number) {
+  function openScreen(_id: MenuEntry['id'], target: Screen, rowIndex: number) {
     lastTriggerIndex.current = rowIndex;
     setScreen(target);
   }
 
   function handleRowClick(id: MenuEntry['id'], rowIndex: number) {
-    if (id === 'settings') openScreen(id, 'settings', rowIndex);
-    else if (id === 'new-game') openScreen(id, 'new-game', rowIndex);
-    else if (id === 'load-game') openScreen(id, 'load-game', rowIndex);
-    else if (id === 'exit') handleExit();
+    playClickSfx(settings);
+    if (id === 'exit') {
+      handleExit();
+      return;
+    }
+    const target: Screen | null =
+      id === 'settings' ? 'settings' : id === 'new-game' ? 'new-game' : id === 'load-game' ? 'load-game' : null;
+    if (!target) return;
+
+    if (settings.reducedMotion) {
+      openScreen(id, target, rowIndex);
+      return;
+    }
+
+    setActivatingId(id);
+    window.clearTimeout(activateTimer.current);
+    activateTimer.current = window.setTimeout(() => {
+      setActivatingId(null);
+      openScreen(id, target, rowIndex);
+    }, 125);
   }
 
   // Back to menu: return focus to the row that opened the panel (keyboard
@@ -178,7 +220,13 @@ export default function MainMenu() {
         <div className="menu-bg__base" />
         {/* Vignette — PLACEHOLDER, OFF by default (DESIGN.md §9/§13). */}
         <div className="menu-bg__vignette" />
-        {/* Thanh Mao Sơn 2D pixel silhouette (SVG, crispEdges) */}
+        {/* Pixel Moon + Ngũ Chỉ Quyền Tâm Kiếm aura */}
+        <div className="menu-bg__moon" aria-hidden="true" />
+        <div className="menu-bg__clouds" aria-hidden="true">
+          <span className="cloud cloud--1" />
+          <span className="cloud cloud--2" />
+        </div>
+        {/* Thanh Mao Sơn 2D pixel silhouette + Cổ Nguyệt Phương Nguyên & Ngũ Chỉ Quyền Tâm Kiếm */}
         <svg
           className="menu-bg__mountains"
           viewBox="0 0 320 90"
@@ -194,6 +242,16 @@ export default function MainMenu() {
             d="M0 90 L0 74 L24 74 L24 66 L52 66 L52 72 L82 72 L82 60 L110 60 L110 68 L142 68 L142 62 L174 62 L174 70 L210 70 L210 64 L244 64 L244 74 L280 74 L280 66 L320 66 L320 90 Z"
             fill="#080A0E"
           />
+          {/* Cổ Nguyệt Phương Nguyên silhouette on peak (x=270..286) + Ngũ Chỉ Quyền Tâm Kiếm */}
+          <g className="menu-bg__fangyuan" fill="#131822">
+            <rect x="276" y="21" width="4" height="4" />
+            <rect x="275" y="25" width="6" height="9" />
+            <rect x="273" y="27" width="2" height="5" />
+            <rect x="281" y="26" width="3" height="2" />
+            {/* Kiếm khí Ngũ Chỉ Quyền Tâm Kiếm */}
+            <rect x="284" y="16" width="1" height="12" fill="#6E9C81" opacity="0.35" />
+            <rect x="286" y="13" width="1" height="14" fill="#C9A962" opacity="0.28" />
+          </g>
         </svg>
         {/* Atmospheric qi motes — subtle, transform/opacity only (T08). */}
         <div className="menu-motes">
@@ -229,15 +287,19 @@ export default function MainMenu() {
                 <span className="ornament__diamond">◆</span>
                 <span className="ornament__glyph">青茅</span>
               </div>
+              <p className="menu-poem" key={poemIndex} aria-live="polite">
+                “{POEMS[poemIndex]}”
+              </p>
             </header>
 
             <nav className="menu-list" aria-label="Điều hướng chính" onKeyDown={handleNavKeyDown}>
               {ENTRIES.map((entry, rowIndex) => {
                 const unavailable = entry.reason !== undefined;
+                const isActivating = activatingId === entry.id;
                 return (
                   <Button
                     key={entry.id}
-                    className="menu-row"
+                    className={`menu-row${isActivating ? ' menu-row--activating' : ''}`}
                     disabled={unavailable}
                     onClick={unavailable ? undefined : () => handleRowClick(entry.id, rowIndex)}
                   >
