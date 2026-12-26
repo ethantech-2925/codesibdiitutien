@@ -46,13 +46,13 @@ const ENTRIES: MenuEntry[] = [
 ];
 
 // Deterministic 2D pixel night-sky stars (zero Math.random → stable renders)
-const STARS = Array.from({ length: 36 }, (_, i) => {
+const STARS = Array.from({ length: 52 }, (_, i) => {
   const left = ((i * 37 + 11) % 96) + 2;
-  const top = ((i * 29 + 5) % 66) + 2;
-  const size = i % 7 === 0 ? 3 : 2;
-  const cross = i % 9 === 0;
-  const gold = i % 5 === 0;
-  const duration = 3.2 + (i % 5) * 0.9;
+  const top = ((i * 29 + 5) % 68) + 2;
+  const size = i % 6 === 0 ? 3 : 2;
+  const cross = i % 8 === 0;
+  const gold = i % 4 === 0;
+  const duration = 2.4 + (i % 5) * 0.7;
   const delay = -((i * 1.1) % 5);
   return { left, top, size, cross, gold, duration, delay };
 });
@@ -69,6 +69,26 @@ const FIREFLIES = Array.from({ length: 24 }, (_, i) => {
   return { left, top, size, jade, duration, delay, driftX };
 });
 
+// Scenic spots where Xuân Thu Thiền appears, flutters briefly, vanishes, and reappears
+const CICADA_SPOTS = [
+  { left: '8%', top: '20%' },
+  { left: '78%', top: '16%' },
+  { left: '84%', top: '52%' },
+  { left: '12%', top: '62%' },
+  { left: '68%', top: '34%' },
+] as const;
+
+// Swaying 2D pixel reeds (cỏ lau) & grass tufts along the bottom ground
+const REEDS = Array.from({ length: 28 }, (_, i) => {
+  const left = (i * 3.6 + (i % 2) * 0.9) % 99;
+  const tall = i % 3 === 0;
+  const height = tall ? 46 + (i % 4) * 8 : 22 + (i % 3) * 6;
+  const duration = tall ? 3.8 + (i % 4) * 0.7 : 2.8 + (i % 3) * 0.6;
+  const delay = -((i * 0.55) % 4);
+  const swayDeg = tall ? 6 + (i % 3) * 2 : 4 + (i % 2) * 2;
+  return { left, tall, height, duration, delay, swayDeg };
+});
+
 export default function MainMenu() {
   const [screen, setScreen] = useState<Screen>('menu');
   const [settings, setSettings] = useState<SettingsState>(() => loadSettings(localStorage));
@@ -78,6 +98,7 @@ export default function MainMenu() {
   const [poemIndex, setPoemIndex] = useState(0);
   const [activatingId, setActivatingId] = useState<MenuEntry['id'] | null>(null);
   const [muted, setMuted] = useState(false);
+  const [cicadaSpotIndex, setCicadaSpotIndex] = useState(0);
   const exitTimer = useRef<number | undefined>(undefined);
   const activateTimer = useRef<number | undefined>(undefined);
   const screenRef = useRef<HTMLElement | null>(null);
@@ -150,6 +171,15 @@ export default function MainMenu() {
     const id = window.setInterval(() => {
       setPoemIndex((prev) => (prev + 1) % POEMS.length);
     }, 6000);
+    return () => window.clearInterval(id);
+  }, [settings.reducedMotion]);
+
+  // Teleport Xuân Thu Thiền to a new scenic spot after each brief flight
+  useEffect(() => {
+    if (settings.reducedMotion) return;
+    const id = window.setInterval(() => {
+      setCicadaSpotIndex((prev) => (prev + 1) % CICADA_SPOTS.length);
+    }, 5200);
     return () => window.clearInterval(id);
   }, [settings.reducedMotion]);
 
@@ -289,6 +319,8 @@ export default function MainMenu() {
         <div className="menu-bg__shooting" aria-hidden="true">
           <span className="shooting-star shooting-star--1" />
           <span className="shooting-star shooting-star--2" />
+          <span className="shooting-star shooting-star--3" />
+          <span className="shooting-star shooting-star--4" />
         </div>
         {/* Pixel Moon */}
         <div className="menu-bg__moon" aria-hidden="true" />
@@ -298,8 +330,16 @@ export default function MainMenu() {
           <span className="cloud cloud--2" />
           <span className="cloud cloud--3" />
         </div>
-        {/* Xuân Thu Thiền (Spring Autumn Cicada) — handcrafted 2D pixel SVG */}
-        <div className="menu-bg__cicada" aria-hidden="true">
+        {/* Xuân Thu Thiền (Spring Autumn Cicada) — flutters briefly, vanishes, reappears elsewhere */}
+        <div
+          key={cicadaSpotIndex}
+          className="menu-bg__cicada"
+          style={{
+            left: CICADA_SPOTS[cicadaSpotIndex].left,
+            top: CICADA_SPOTS[cicadaSpotIndex].top,
+          }}
+          aria-hidden="true"
+        >
           <svg
             className="cicada-svg"
             viewBox="0 0 24 20"
@@ -370,6 +410,28 @@ export default function MainMenu() {
             <rect x="286" y="12" width="1" height="15" fill="#C9A962" opacity="0.5" />
           </g>
         </svg>
+        {/* Swaying 2D pixel ground meadow: cỏ lau (reeds) & grass tufts */}
+        <div className="menu-bg__ground" aria-hidden="true">
+          <div className="ground-soil" />
+          {REEDS.map((r, i) => (
+            <div
+              key={i}
+              className={r.tall ? 'reed reed--tall' : 'reed reed--grass'}
+              style={
+                {
+                  left: `${r.left}%`,
+                  height: `${r.height}px`,
+                  animationDuration: `${r.duration}s`,
+                  animationDelay: `${r.delay}s`,
+                  '--sway': `${r.swayDeg}deg`,
+                } as React.CSSProperties
+              }
+            >
+              <span className="reed__stem" />
+              {r.tall && <span className="reed__plume" />}
+            </div>
+          ))}
+        </div>
         {/* Glowing jade & gold pixel fireflies */}
         <div className="menu-motes">
           {FIREFLIES.map((f, i) => (
