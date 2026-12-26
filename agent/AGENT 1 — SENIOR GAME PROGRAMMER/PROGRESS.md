@@ -1,17 +1,34 @@
-ROGRESS — Agent 1 (Senior Game Programmer)
-Last updated: 2026-12-21 (Asia/Bangkok) · Status: STANDBY — no active task.
-Done
-- [x] 2026-12-21 — PUBLISH GAME TECHNICAL DOCUMENTATION TO GITHUB: TDD v1.0 + INTERFACES + ASSET_STANDARDS + DEVELOPMENT_ROADMAP published, verified on main + branch technical-documentation-v1. (Task ID: none issued.)
-- [x] 2026-12-21 — User directive: game root = web/. TDD revised to v1.1 (§17 + aligned sections) via branch docs/tdd-web-root, applied to main (3daf398, 674ba61, ca89e3e).
-- [x] 2026-12-21 — Compact memory snapshot written (this update: WORKSPACE_MEMORY, HANDOFF, PROGRESS, TASK_HISTORY).
-In progress / next
-- [ ] Await Task ID from Agent 3. Roadmap Phase 1 (Core Foundation) not started; no game code yet.
-- [ ] Open decisions: React 19 scaffold vs Phaser 3 in web/; legacy backend disposition; PROPOSED approvals (Vitest, perf targets, combat model); README Tech Stack still <TBD>; Agent 2 asset PENDING VALIDATION items.
-Key SHAs (main)
-- docs v1.0: 0e9792c · TDD v1.1: 3daf398 · WORKSPACE_MEMORY: 674ba61 · HANDOFF: ca89e3e (then compact snapshot).
-- Branch records: technical-documentation-v1 (3daa235) · docs/tdd-web-root (7d7ed1e).
-Links
-- https://github.com/ethantech-2925/Aetherionrealm/blob/main/docs/TDD.md
-- https://github.com/ethantech-2925/Aetherionrealm/blob/main/docs/INTERFACES.md
-- https://github.com/ethantech-2925/Aetherionrealm/blob/main/docs/ASSET_STANDARDS.md
-- https://github.com/ethantech-2925/Aetherionrealm/blob/main/docs/DEVELOPMENT_ROADMAP.md
+# PROGRESS — Agent 1 (Senior Game Programmer)
+Last updated: 2026-12-26 (Asia/Bangkok) · Status: T02–T10 COMPLETE — awaiting merge/approval.
+
+## Done (2026-12-26)
+- [x] T02 — Main Menu design system: `web/DESIGN.md` + `web/src/styles/tokens.css` (already on main via PR #5; verified against all 11 task requirements).
+- [x] T03 — Main Menu layout: title block, nav placement, version footer.
+- [x] T04 — Main Menu component: `MainMenu` + reusable `Button`, bg layers, keyboard nav.
+- [x] T05 — Main Menu navigation: 7 entries, honest disabled states, Settings sub-screen, exit handling.
+- [x] T06 — New Game + Load Game UI: name form + validation + confirmation; clearly-labeled save placeholder.
+- [x] T07 — Settings interface: volumes, graphics quality, fullscreen, reduced motion; localStorage store + migration.
+- [x] T08 — Menu motion: panel transitions, qi motes, pointer parallax, focus return (reduced-motion aware).
+- [x] T09 — Impeccable design review: 4 corrections applied (disabled-row legibility, fluid range width, palette surfaces, meta wrap).
+- [x] T10 — Final verification + memory/handoff docs update (this change set).
+
+## Verification summary (T10, final state)
+- TypeScript strict (`tsc -b`): PASS.
+- Unit tests: character-name validation 11/11; settings store 14/14 (Node type-stripping, fake storage).
+- Production build (`vite build`): PASS — 38 modules, CSS 13.56 kB, JS 238.12 kB.
+- Imports: all resolve (grep + tsc). Assets: zero local asset references; only external = Google Fonts `<link>` (documented).
+- `src/main.tsx` unchanged → game initialization intact.
+- Visual verification: NOT performed — no browser/screenshot automation in this environment (stated honestly, per task rule).
+
+## In progress / next
+- [ ] Merge stacked branches in order T-03 → T-04 → T-05 → T-06 → T-07 → T-08 → T-09 (+ T-10 docs). GitHub MCP has no PR/merge tool → PRs must be opened via GitHub UI (Agent 3 / user).
+- [ ] Gameplay systems (start-game action, save system, audio/graphics consumers) will unblock the honestly-disabled menu items.
+- [ ] Agent 2 assets pending: vignette (OFF by default), cloud-motif divider, seal character, title logotype (DESIGN.md §13).
+
+## Key SHAs
+- main: T-02 merged `718beea` (PR #5; design commits `7388495`, `733b9f7`).
+- Stacked branches: T-03 `9dcdab1` · T-04 `f0cc32f` · T-05 `74997b6` · T-06 `53d6462` + `fcebf5c` · T-07 `4cb0e1f` · T-08 `bf74f82` · T-09 `6598b75` · T-10 docs (SHA in completion report).
+
+## Links
+- https://github.com/ethantech-2925/Aetherionrealm/blob/main/web/DESIGN.md
+- https://github.com/ethantech-2925/Aetherionrealm/blob/main/web/src/styles/tokens.css
