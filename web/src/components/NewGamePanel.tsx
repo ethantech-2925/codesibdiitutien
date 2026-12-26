@@ -26,14 +26,14 @@ export default function NewGamePanel({ onBack }: { onBack: () => void }) {
   return (
     <section className="panel" aria-labelledby="new-game-title" ref={panelRef}>
       <header className="panel__header">
-        <Button className="btn--back" onClick={onBack}>
+        <Button variant="ghost" className="btn--back" onClick={onBack}>
           <ChevronLeftIcon />
-          Menu chính
+          Quay lại
         </Button>
       </header>
 
       <h1 className="panel__title" id="new-game-title">
-        Ván mới
+        Tạo Cổ Sư
       </h1>
 
       {step === 'edit' ? (
@@ -45,7 +45,7 @@ export default function NewGamePanel({ onBack }: { onBack: () => void }) {
           }}
         >
           <label className="field__label" htmlFor="character-name">
-            Tên nhân vật
+            Danh hiệu Cổ Sư
           </label>
           <input
             id="character-name"
@@ -74,16 +74,15 @@ export default function NewGamePanel({ onBack }: { onBack: () => void }) {
       ) : (
         <div className="confirm">
           <p className="confirm__summary">
-            Nhân vật mới: <strong>{name.trim()}</strong>
+            Cổ Sư mới: <strong>{name.trim()}</strong>
           </p>
           <p className="confirm__note">
-            Chưa thể bắt đầu: hệ thống gameplay chưa được implement. Nút bắt
-            đầu sẽ được kích hoạt khi task gameplay hoàn tất — không giả lập
-            hành động bắt đầu.
+            Đấu trường Sinh Tử Đài đang được khai mở — nhân vật sẽ sẵn sàng
+            bước vào trận ngay khi hệ thống chiến đấu hoàn tất.
           </p>
           <div className="confirm__actions">
             <Button variant="primary" disabled>
-              Bắt đầu
+              Vào Đấu Trường
             </Button>
             <Button
               onClick={() => {

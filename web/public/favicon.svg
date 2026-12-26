@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" shape-rendering="crispEdges">
+  <rect width="32" height="32" fill="#0E1116" />
+  <rect x="2" y="2" width="28" height="28" fill="#9C3F33" />
+  <rect x="4" y="4" width="24" height="24" fill="none" stroke="#C9A962" stroke-width="2" />
+  <text x="16" y="22" text-anchor="middle" font-family="serif" font-weight="700" font-size="16" fill="#F2ECDD">蠱</text>
+</svg>
