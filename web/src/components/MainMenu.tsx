@@ -6,9 +6,16 @@ import Button from './Button';
 import LoadGamePanel from './LoadGamePanel';
 import NewGamePanel from './NewGamePanel';
 import SettingsPanel from './SettingsPanel';
-import { LockIcon } from './icons';
+import { LockIcon, VolumeIcon, VolumeMuteIcon } from './icons';
 import { loadSettings, saveSettings, type SettingsState } from '../settings/store';
-import { playClickSfx } from '../audio/sfx';
+import {
+  playBackSfx,
+  playClickSfx,
+  playHoverSfx,
+  setAudioMuted,
+  startBgm,
+  updateBgmVolume,
+} from '../audio/sfx';
 
 const POEMS = [
   'Lạc phách cốc trung hàn phong xuy',
@@ -48,6 +55,7 @@ export default function MainMenu() {
   const [exitBlocked, setExitBlocked] = useState(false);
   const [poemIndex, setPoemIndex] = useState(0);
   const [activatingId, setActivatingId] = useState<MenuEntry['id'] | null>(null);
+  const [muted, setMuted] = useState(false);
   const exitTimer = useRef<number | undefined>(undefined);
   const activateTimer = useRef<number | undefined>(undefined);
   const screenRef = useRef<HTMLElement | null>(null);
@@ -151,7 +159,18 @@ export default function MainMenu() {
     setScreen(target);
   }
 
+  useEffect(() => {
+    setAudioMuted(muted);
+    updateBgmVolume(settings);
+  }, [muted, settings]);
+
+  function handleToggleMute() {
+    startBgm(settings);
+    setMuted((prev) => !prev);
+  }
+
   function handleRowClick(id: MenuEntry['id'], rowIndex: number) {
+    startBgm(settings);
     playClickSfx(settings);
     if (id === 'exit') {
       handleExit();
@@ -177,6 +196,7 @@ export default function MainMenu() {
   // Back to menu: return focus to the row that opened the panel (keyboard
   // continuity, DESIGN.md §7 "predictable back").
   function handleBack() {
+    playBackSfx(settings);
     const rowIndex = lastTriggerIndex.current;
     lastTriggerIndex.current = null;
     setScreen('menu');
@@ -220,6 +240,15 @@ export default function MainMenu() {
         <div className="menu-bg__base" />
         {/* Vignette — PLACEHOLDER, OFF by default (DESIGN.md §9/§13). */}
         <div className="menu-bg__vignette" />
+        {/* Pixel Stars */}
+        <div className="menu-bg__stars" aria-hidden="true">
+          <span />
+          <span />
+          <span />
+          <span />
+          <span />
+          <span />
+        </div>
         {/* Pixel Moon + Ngũ Chỉ Quyền Tâm Kiếm aura */}
         <div className="menu-bg__moon" aria-hidden="true" />
         <div className="menu-bg__clouds" aria-hidden="true">
@@ -230,7 +259,7 @@ export default function MainMenu() {
         <svg
           className="menu-bg__mountains"
           viewBox="0 0 320 90"
-          preserveAspectRatio="none"
+          preserveAspectRatio="xMidYMax slice"
           shapeRendering="crispEdges"
           aria-hidden="true"
         >
@@ -242,15 +271,18 @@ export default function MainMenu() {
             d="M0 90 L0 74 L24 74 L24 66 L52 66 L52 72 L82 72 L82 60 L110 60 L110 68 L142 68 L142 62 L174 62 L174 70 L210 70 L210 64 L244 64 L244 74 L280 74 L280 66 L320 66 L320 90 Z"
             fill="#080A0E"
           />
-          {/* Cổ Nguyệt Phương Nguyên silhouette on peak (x=270..286) + Ngũ Chỉ Quyền Tâm Kiếm */}
-          <g className="menu-bg__fangyuan" fill="#131822">
-            <rect x="276" y="21" width="4" height="4" />
-            <rect x="275" y="25" width="6" height="9" />
-            <rect x="273" y="27" width="2" height="5" />
-            <rect x="281" y="26" width="3" height="2" />
+          {/* Cổ Nguyệt Phương Nguyên silhouette on peak (x=270..286) + moonlit rim-light + Ngũ Chỉ Quyền Tâm Kiếm */}
+          <g className="menu-bg__fangyuan">
+            <rect x="275" y="21" width="5" height="4" fill="#1D2432" />
+            <rect x="274" y="25" width="7" height="9" fill="#1D2432" />
+            <rect x="272" y="27" width="2" height="5" fill="#1D2432" />
+            <rect x="281" y="26" width="3" height="2" fill="#2A3446" />
+            {/* Moonlit rim-light */}
+            <rect x="279" y="21" width="1" height="4" fill="#8FB8A0" opacity="0.45" />
+            <rect x="280" y="25" width="1" height="8" fill="#8FB8A0" opacity="0.35" />
             {/* Kiếm khí Ngũ Chỉ Quyền Tâm Kiếm */}
-            <rect x="284" y="16" width="1" height="12" fill="#6E9C81" opacity="0.35" />
-            <rect x="286" y="13" width="1" height="14" fill="#C9A962" opacity="0.28" />
+            <rect x="284" y="15" width="1" height="13" fill="#6E9C81" opacity="0.6" />
+            <rect x="286" y="12" width="1" height="15" fill="#C9A962" opacity="0.5" />
           </g>
         </svg>
         {/* Atmospheric qi motes — subtle, transform/opacity only (T08). */}
@@ -260,6 +292,16 @@ export default function MainMenu() {
           ))}
         </div>
       </div>
+
+      <Button
+        variant="ghost"
+        className="mute-toggle"
+        onClick={handleToggleMute}
+        aria-label={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
+        title={muted ? 'Bật âm thanh' : 'Tắt âm thanh'}
+      >
+        {muted ? <VolumeMuteIcon /> : <VolumeIcon />}
+      </Button>
 
       <div className="menu-column">
         {screen === 'settings' && (
@@ -301,6 +343,7 @@ export default function MainMenu() {
                     key={entry.id}
                     className={`menu-row${isActivating ? ' menu-row--activating' : ''}`}
                     disabled={unavailable}
+                    onMouseEnter={unavailable ? undefined : () => playHoverSfx(settings)}
                     onClick={unavailable ? undefined : () => handleRowClick(entry.id, rowIndex)}
                   >
                     <span>{entry.label}</span>
