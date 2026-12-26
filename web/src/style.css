@@ -1,3 +1,10 @@
+/* =========================================================================
+   Cultivation Game — Main Menu layout (Task T03)
+   Tokens : ./styles/tokens.css (T02) · Spec: web/DESIGN.md
+   Scope  : main screen layout only — New Game / Load / Settings functionality
+            is a later task. Semantic tokens only; no raw hex in components.
+   ========================================================================= */
+@import './styles/tokens.css';
 
 * {
   box-sizing: border-box;
@@ -12,11 +19,676 @@ body,
 }
 
 body {
-  font-family: Arial, sans-serif;
-  background: #111827;
-  color: #ffffff;
+  font: var(--font-body);
+  background: var(--color-bg);
+  color: var(--color-text);
+  -webkit-font-smoothing: antialiased;
 }
 
-#root {
+/* ---------- Screen · single centered column (DESIGN.md §5) ---------- */
+.menu-screen {
   min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-inline: max(var(--gutter), env(safe-area-inset-left), env(safe-area-inset-right));
+  padding-block: var(--space-6) max(var(--space-6), env(safe-area-inset-bottom));
+}
+
+.menu-column {
+  position: relative;
+  z-index: var(--z-content);
+  width: min(100%, var(--column-max));
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+}
+
+/* ---------- Title block (§5, §9) ---------- */
+.title-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  text-align: center;
+}
+
+/* Vietnamese label → Be Vietnam Pro 600 uppercase (DESIGN.md §2 rule) */
+.eyebrow {
+  margin: 0;
+  font-family: var(--font-family-body);
+  font-weight: 600;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  letter-spacing: var(--tracking-label-vn);
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.game-title {
+  margin: 0;
+  font: var(--font-display-xl);
+  letter-spacing: var(--tracking-display-xl);
+  color: var(--color-text);
+}
+
+/* Ornament divider · line — ◆ — line (§9). Decorative; aria-hidden in markup. */
+.ornament {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  max-width: 16rem;
+  color: var(--color-accent);
+  /* T08 parallax: subtle depth against the motes layer (transform only). */
+  transform: translate3d(calc(var(--par-x, 0) * 2px), calc(var(--par-y, 0) * 2px), 0);
+}
+
+.ornament::before,
+.ornament::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--color-border);
+}
+
+/* ---------- Main navigation (§7) ---------- */
+.menu-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.menu-row {
+  position: relative;
+  width: 100%;
+  min-height: var(--row-min-height);
+  padding: var(--space-3) var(--space-4);
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font: var(--font-menu);
+  letter-spacing: var(--tracking-menu);
+  text-align: left;
+  color: var(--color-text);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast) var(--ease-out),
+    color var(--motion-fast) var(--ease-out);
+}
+
+/* 2 px left indicator — fades in on hover / focus (§7) */
+.menu-row::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 25%;
+  bottom: 25%;
+  width: 2px;
+  background: var(--color-accent);
+  opacity: 0;
+  transition: opacity var(--motion-fast) var(--ease-out);
+}
+
+.menu-row:hover {
+  background: color-mix(in srgb, var(--color-accent) 7%, transparent);
+  color: var(--gold-300);
+}
+
+.menu-row:hover::before,
+.menu-row:focus-visible::before {
+  opacity: 1;
+}
+
+.menu-row:focus-visible {
+  outline: var(--focus-ring-width) var(--focus-ring-style) var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-row,
+  .menu-row::before {
+    transition: none;
+  }
+}
+
+/* ---------- Footer · version meta (§5) ---------- */
+.menu-footer {
+  margin-top: var(--space-6);
+  text-align: center;
+  font: var(--font-micro);
+  letter-spacing: var(--tracking-micro);
+  color: var(--color-text-muted);
+}
+
+/* =========================================================================
+   T04 additions — background layers, reusable button, responsive polish
+   ========================================================================= */
+
+/* ---------- Background layers (§9/§13) ---------- */
+.menu-bg {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-art);
+  pointer-events: none;
+}
+
+.menu-bg__base {
+  position: absolute;
+  inset: 0;
+  background: var(--color-bg);
+}
+
+/* Vignette — OFF by default (PLACEHOLDER) until art direction is approved. */
+.menu-bg__vignette {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(ellipse at center, transparent 55%, var(--ink-950) 100%);
+}
+
+/* ---------- Reusable button (§6) ---------- */
+.btn {
+  min-height: var(--target-min);
+  padding: 0.75rem 1.5rem;
+  font: var(--font-button);
+  letter-spacing: var(--tracking-button);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition:
+    background-color var(--motion-fast) var(--ease-out),
+    border-color var(--motion-fast) var(--ease-out),
+    color var(--motion-fast) var(--ease-out);
+}
+
+.btn:focus-visible {
+  outline: var(--focus-ring-width) var(--focus-ring-style) var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.btn--primary {
+  background: var(--color-accent);
+  border-color: var(--gold-600);
+  color: var(--color-accent-contrast);
+}
+
+.btn--primary:hover {
+  background: var(--color-accent-hover);
+}
+
+.btn--primary:active {
+  background: var(--color-accent-pressed);
+}
+
+.btn--secondary {
+  background: transparent;
+  border-color: color-mix(in srgb, var(--color-accent) 35%, transparent);
+  color: var(--color-text);
+}
+
+.btn--secondary:hover {
+  border-color: var(--color-accent-hover);
+  color: var(--gold-300);
+}
+
+.btn--ghost {
+  background: transparent;
+  border-color: transparent;
+  color: var(--color-text-secondary);
+}
+
+.btn--ghost:hover {
+  color: var(--color-accent-hover);
+}
+
+.btn--destructive {
+  background: var(--color-danger);
+  border-color: var(--color-danger);
+  color: var(--color-text);
+}
+
+.btn--destructive:hover {
+  background: var(--cinnabar-500);
+}
+
+/* Menu rows keep their §7 nav anatomy over the generic button base. */
+.btn.menu-row {
+  min-height: var(--row-min-height);
+  padding: var(--space-3) var(--space-4);
+  font: var(--font-menu);
+  letter-spacing: var(--tracking-menu);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .btn:active {
+    transition: none;
+    transform: none;
+  }
+}
+
+/* ---------- Short landscape · height ≤ 480 px (§11) ---------- */
+@media (max-height: 480px) {
+  .menu-column {
+    gap: var(--space-5); /* title block margin → space-5 */
+  }
+
+  .menu-list {
+    gap: var(--space-2); /* menu gap → space-2 */
+  }
+}
+
+/* =========================================================================
+   T05 additions — navigation states, settings sub-screen, exit feedback
+   ========================================================================= */
+
+/* ---------- Click feedback (§10) ---------- */
+.menu-row:active:not([disabled]) {
+  background: color-mix(in srgb, var(--color-accent) 12%, transparent);
+}
+
+/* ---------- Honest disabled rows (§7: muted text, no hover) ---------- */
+.menu-row[disabled] {
+  color: var(--color-text-muted);
+  cursor: not-allowed;
+}
+
+.menu-row[disabled]:hover {
+  background: transparent;
+  color: var(--color-text-muted);
+}
+
+.menu-row[disabled]::before {
+  opacity: 0;
+}
+
+/* Right-side meta: lock glyph + honest reason (T02 row anatomy) */
+.menu-row__meta {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font: var(--font-micro);
+  letter-spacing: var(--tracking-micro);
+  color: var(--color-text-muted);
+}
+
+/* ---------- Exit feedback ---------- */
+.exit-message {
+  margin: 0;
+  font: var(--font-micro);
+  letter-spacing: var(--tracking-micro);
+  color: var(--color-text-secondary);
+  text-align: center;
+}
+
+/* ---------- Sub-screen panel (§7: same column, predictable back) ---------- */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  width: 100%;
+}
+
+.panel__header {
+  display: flex;
+}
+
+.btn--back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  color: var(--color-text-secondary);
+}
+
+.btn--back:hover {
+  color: var(--color-accent-hover);
+}
+
+.panel__title {
+  margin: 0;
+  font: var(--font-display-lg);
+  letter-spacing: var(--tracking-display-lg);
+}
+
+/* Whole row is the hit area (≥ 44 px) via implicit label association. */
+.settings__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  min-height: var(--row-min-height);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.settings__label {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font: var(--font-body);
+}
+
+.settings__hint {
+  font: var(--font-micro);
+  letter-spacing: var(--tracking-micro);
+  color: var(--color-text-muted);
+}
+
+.settings__switch {
+  flex-shrink: 0;
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--color-accent);
+  cursor: pointer;
+}
+
+.panel__footer {
+  text-align: center;
+  font: var(--font-micro);
+  letter-spacing: var(--tracking-micro);
+  color: var(--color-text-muted);
+}
+
+/* ---------- User-driven reduced-motion override ----------
+   Complements the prefers-reduced-motion media query (DESIGN.md §10). */
+[data-reduced-motion='on'] *,
+[data-reduced-motion='on'] *::before,
+[data-reduced-motion='on'] *::after {
+  transition-duration: 0.01ms !important;
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+}
+
+/* =========================================================================
+   T06 additions — New Game form, confirmation, Load Game placeholder
+   ========================================================================= */
+
+/* ---------- New Game · name form ---------- */
+.flow-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.field__label {
+  font: var(--font-button);
+  letter-spacing: var(--tracking-button);
+  color: var(--color-text-secondary);
+}
+
+.field__input {
+  min-height: var(--target-min);
+  padding: var(--space-3) var(--space-4);
+  font: var(--font-body);
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+}
+
+.field__input:focus-visible {
+  outline: var(--focus-ring-width) var(--focus-ring-style) var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.field__input[aria-invalid='true'] {
+  border-color: var(--color-danger);
+}
+
+/* Error: paper-300 text (AAA) + cinnabar alert icon — palette keeps
+   cinnabar for fills/borders at small sizes (DESIGN.md §1). */
+.field__error {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+  font: var(--font-body-sm);
+  color: var(--color-text-secondary);
+}
+
+.field__error svg {
+  flex-shrink: 0;
+  color: var(--color-danger-text);
+}
+
+.field__hint {
+  margin: 0;
+  font: var(--font-micro);
+  letter-spacing: var(--tracking-micro);
+  color: var(--color-text-muted);
+}
+
+.flow-form__submit {
+  align-self: flex-start;
+}
+
+/* ---------- Confirmation step ---------- */
+.confirm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.confirm__summary {
+  margin: 0;
+  font: var(--font-body);
+}
+
+.confirm__summary strong {
+  font-family: var(--font-family-display);
+  font-weight: 600;
+  color: var(--gold-300);
+}
+
+.confirm__note {
+  margin: 0;
+  font: var(--font-body-sm);
+  color: var(--color-text-muted);
+}
+
+.confirm__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+/* ---------- Load Game · placeholder empty state ---------- */
+.save-empty {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.save-empty__title {
+  margin: 0;
+  font: var(--font-heading);
+}
+
+.save-empty__note {
+  margin: 0;
+  font: var(--font-body-sm);
+  color: var(--color-text-muted);
+}
+
+/* =========================================================================
+   T07 additions — settings groups, range/select controls
+   ========================================================================= */
+
+.settings-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.settings-group__title {
+  margin: 0;
+  font: var(--font-heading);
+  letter-spacing: var(--tracking-heading);
+  color: var(--color-text-secondary);
+}
+
+/* Row now hosts a control on the right instead of a bare switch. */
+.settings__control {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.settings__range {
+  width: 10rem;
+  accent-color: var(--color-accent);
+  cursor: pointer;
+}
+
+.settings__value {
+  min-width: 3.5ch;
+  text-align: right;
+  font: var(--font-micro);
+  letter-spacing: var(--tracking-micro);
+  color: var(--color-text-secondary);
+}
+
+.settings__select {
+  min-height: 2.25rem;
+  padding: var(--space-2) var(--space-3);
+  font: var(--font-button);
+  color: var(--color-text);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.settings__select:focus-visible {
+  outline: var(--focus-ring-width) var(--focus-ring-style) var(--focus-ring-color);
+  outline-offset: var(--focus-ring-offset);
+}
+
+.settings__select option {
+  background: var(--ink-900);
+  color: var(--color-text);
+}
+
+/* =========================================================================
+   T08 additions — panel transitions, qi motes, parallax, reduced-motion guards
+   Motion budget: transform/opacity only; 7 particles; parallax rAF-throttled.
+   ========================================================================= */
+
+/* ---------- Panel / screen mount transitions ---------- */
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.panel,
+.title-block,
+.menu-list {
+  animation: panel-in var(--motion-base) var(--ease-out) both;
+}
+
+/* ---------- Atmospheric qi motes (subtle, CSS-only) ---------- */
+.menu-motes {
+  position: absolute;
+  inset: 0;
+  /* T08 parallax: motes layer moves slightly more than the ornament. */
+  transform: translate3d(calc(var(--par-x, 0) * 6px), calc(var(--par-y, 0) * 6px), 0);
+}
+
+.menu-motes span {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  opacity: 0;
+  animation: mote-drift 26s linear infinite;
+}
+
+@keyframes mote-drift {
+  0% {
+    transform: translate3d(0, 0, 0);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.14;
+  }
+  85% {
+    opacity: 0.08;
+  }
+  100% {
+    transform: translate3d(16px, -45vh, 0);
+    opacity: 0;
+  }
+}
+
+/* Distributed starts so the loop never looks synchronized. */
+.menu-motes span:nth-child(1) { left: 10%; top: 88%; animation-duration: 28s; animation-delay: -3s; }
+.menu-motes span:nth-child(2) { left: 24%; top: 76%; animation-duration: 24s; animation-delay: -11s; }
+.menu-motes span:nth-child(3) { left: 38%; top: 92%; animation-duration: 32s; animation-delay: -19s; }
+.menu-motes span:nth-child(4) { left: 52%; top: 80%; animation-duration: 26s; animation-delay: -7s; }
+.menu-motes span:nth-child(5) { left: 66%; top: 70%; animation-duration: 30s; animation-delay: -15s; }
+.menu-motes span:nth-child(6) { left: 80%; top: 90%; animation-duration: 23s; animation-delay: -2s; }
+.menu-motes span:nth-child(7) { left: 92%; top: 84%; animation-duration: 29s; animation-delay: -21s; }
+
+/* ---------- Reduced-motion guards (both mechanisms) ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .menu-motes {
+    display: none;
+  }
+
+  .panel,
+  .title-block,
+  .menu-list {
+    animation: none;
+  }
+
+  .menu-motes,
+  .ornament {
+    transform: none;
+  }
+}
+
+[data-reduced-motion='on'] .menu-motes {
+  display: none;
+}
+
+[data-reduced-motion='on'] .panel,
+[data-reduced-motion='on'] .title-block,
+[data-reduced-motion='on'] .menu-list {
+  animation: none;
+}
+
+[data-reduced-motion='on'] .menu-motes,
+[data-reduced-motion='on'] .ornament {
+  transform: none;
 }
