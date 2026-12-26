@@ -769,23 +769,51 @@ textarea {
 /* Pixel moon in upper-right sky */
 .menu-bg__moon {
   position: absolute;
-  top: clamp(2rem, 8vh, 4.5rem);
+  top: clamp(1.5rem, 6vh, 3.5rem);
   right: clamp(2rem, 10vw, 8rem);
   width: 3.5rem;
   height: 3.5rem;
-  background: color-mix(in srgb, var(--paper-100) 14%, transparent);
+  background: color-mix(in srgb, var(--paper-100) 24%, transparent);
   box-shadow:
     inset -6px -6px 0 color-mix(in srgb, var(--ink-950) 35%, transparent),
-    0 0 0 4px color-mix(in srgb, var(--paper-100) 5%, transparent);
+    0 0 0 4px color-mix(in srgb, var(--paper-100) 9%, transparent),
+    0 0 0 8px color-mix(in srgb, var(--paper-100) 3%, transparent);
   animation: moon-breathe 8s ease-in-out infinite;
 }
 
 @keyframes moon-breathe {
-  0%, 100% { opacity: 0.55; }
-  50% { opacity: 0.85; }
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 0.95; }
 }
 
-/* Slow drifting pixel clouds */
+/* Twinkling pixel stars */
+.menu-bg__stars {
+  position: absolute;
+  inset: 0;
+}
+
+.menu-bg__stars span {
+  position: absolute;
+  width: 2px;
+  height: 2px;
+  background: var(--paper-100);
+  opacity: 0.2;
+  animation: star-twinkle 4.5s ease-in-out infinite;
+}
+
+.menu-bg__stars span:nth-child(1) { left: 12%; top: 14%; animation-delay: 0s; }
+.menu-bg__stars span:nth-child(2) { left: 28%; top: 8%; animation-delay: -1.4s; }
+.menu-bg__stars span:nth-child(3) { left: 46%; top: 12%; animation-delay: -2.8s; }
+.menu-bg__stars span:nth-child(4) { left: 64%; top: 7%; animation-delay: -0.9s; }
+.menu-bg__stars span:nth-child(5) { left: 78%; top: 18%; animation-delay: -3.1s; }
+.menu-bg__stars span:nth-child(6) { left: 88%; top: 11%; animation-delay: -2.1s; }
+
+@keyframes star-twinkle {
+  0%, 100% { opacity: 0.15; }
+  50% { opacity: 0.55; }
+}
+
+/* Slow drifting pixel clouds (kept high in sky above title/poetry) */
 .menu-bg__clouds {
   position: absolute;
   inset: 0;
@@ -802,18 +830,37 @@ textarea {
 }
 
 .cloud--1 {
-  top: 18%;
+  top: 8%;
   left: -12rem;
   width: 7rem;
   animation: cloud-drift 65s linear infinite;
 }
 
 .cloud--2 {
-  top: 32%;
+  top: 15%;
   left: -16rem;
   width: 5.5rem;
   animation: cloud-drift 85s linear infinite;
   animation-delay: -30s;
+}
+
+/* Top-right quick mute toggle */
+.mute-toggle {
+  position: fixed;
+  top: max(var(--space-4), env(safe-area-inset-top));
+  right: max(var(--space-4), env(safe-area-inset-right));
+  z-index: calc(var(--z-content) + 1);
+  padding: var(--space-2);
+  min-width: var(--target-min);
+  min-height: var(--target-min);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-secondary);
+}
+
+.mute-toggle:hover {
+  color: var(--color-accent-hover);
 }
 
 @keyframes cloud-drift {
