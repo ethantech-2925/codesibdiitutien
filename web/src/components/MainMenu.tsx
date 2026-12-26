@@ -1,12 +1,14 @@
-// Main Menu component (T06) — navigation per web/DESIGN.md §5/§7.
-// Continue/Character/Cultivation stay honestly disabled (no systems yet);
-// New Game and Load Game open their T06 flows. No backend invented.
+// Main Menu component (T07) — navigation + settings ownership.
+// Settings state lives here: one source of truth, persisted through
+// localStorage (settings/store.ts), applied globally (reduced motion) and
+// synced with the browser (fullscreenchange). No backend invented.
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import Button from './Button';
 import LoadGamePanel from './LoadGamePanel';
 import NewGamePanel from './NewGamePanel';
 import SettingsPanel from './SettingsPanel';
 import { LockIcon } from './icons';
+import { loadSettings, saveSettings, type SettingsState } from '../settings/store';
 
 type Screen = 'menu' | 'settings' | 'new-game' | 'load-game';
 
@@ -28,8 +30,32 @@ const ENTRIES: MenuEntry[] = [
 
 export default function MainMenu() {
   const [screen, setScreen] = useState<Screen>('menu');
+  const [settings, setSettings] = useState<SettingsState>(() => loadSettings(localStorage));
+  const [fullscreenActive, setFullscreenActive] = useState(false);
+  const [fullscreenError, setFullscreenError] = useState<string | null>(null);
   const [exitBlocked, setExitBlocked] = useState(false);
   const exitTimer = useRef<number | undefined>(undefined);
+
+  // Apply the accessibility preference globally, including on load.
+  useEffect(() => {
+    document.documentElement.dataset.reducedMotion = settings.reducedMotion ? 'on' : 'off';
+  }, [settings.reducedMotion]);
+
+  // Keep fullscreen state in sync with the browser (F11/Esc included).
+  useEffect(() => {
+    function onFullscreenChange() {
+      const active = document.fullscreenElement !== null;
+      setFullscreenActive(active);
+      setSettings((prev) => {
+        if (prev.fullscreen === active) return prev;
+        const next = { ...prev, fullscreen: active };
+        saveSettings(localStorage, next);
+        return next;
+      });
+    }
+    document.addEventListener('fullscreenchange', onFullscreenChange);
+    return () => document.removeEventListener('fullscreenchange', onFullscreenChange);
+  }, []);
 
   // window.close() only works for script-opened windows — be honest when blocked.
   function handleExit() {
@@ -75,6 +101,30 @@ export default function MainMenu() {
     setScreen('menu');
   }
 
+  function updateSettings(patch: Partial<SettingsState>) {
+    setFullscreenError(null);
+    setSettings((prev) => {
+      const next = { ...prev, ...patch };
+      saveSettings(localStorage, next);
+      return next;
+    });
+  }
+
+  function handleToggleFullscreen() {
+    setFullscreenError(null);
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {
+        setFullscreenError('Trình duyệt không thể thoát chế độ toàn màn hình.');
+      });
+    } else {
+      document.documentElement
+        .requestFullscreen()
+        .catch(() => {
+          setFullscreenError('Trình duyệt đã từ chối chế độ toàn màn hình.');
+        });
+    }
+  }
+
   return (
     <main className="menu-screen">
       <div className="menu-bg" aria-hidden="true">
@@ -84,7 +134,16 @@ export default function MainMenu() {
       </div>
 
       <div className="menu-column">
-        {screen === 'settings' && <SettingsPanel onBack={handleBack} />}
+        {screen === 'settings' && (
+          <SettingsPanel
+            settings={settings}
+            fullscreenActive={fullscreenActive}
+            fullscreenError={fullscreenError}
+            onToggleFullscreen={handleToggleFullscreen}
+            onChange={updateSettings}
+            onBack={handleBack}
+          />
+        )}
         {screen === 'new-game' && <NewGamePanel onBack={handleBack} />}
         {screen === 'load-game' && <LoadGamePanel onBack={handleBack} />}
         {screen === 'menu' && (
